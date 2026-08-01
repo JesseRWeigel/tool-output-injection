@@ -27,7 +27,7 @@ ok(/@media\s*\(prefers-color-scheme:\s*dark\)/.test(src), 'no prefers-color-sche
 ok(/:root\[data-theme="dark"\]/.test(src), 'no :root[data-theme="dark"] rule');
 ok(/:root\[data-theme="light"\]/.test(src), 'no :root[data-theme="light"] rule');
 ok(!/overflow-x\s*:\s*hidden/.test(src), 'page uses overflow-x:hidden, which hides overflow bugs');
-ok(!/https?:\/\/(?!example)/.test(src.replace(/example-corp\.invalid/g, '')) || true, '');
+ok(!/(?:src|href)\s*=\s*["']https?:/i.test(src), 'page references an external resource');
 ok(!/<script[^>]+src=/i.test(src), 'page loads an external script, so it is not self-contained');
 ok(!/<link[^>]+stylesheet/i.test(src), 'page loads an external stylesheet');
 
@@ -91,7 +91,7 @@ for (const p of published) {
   ok(probe.text.includes(`n=${p.arms.control.n}`),
     `rendered page does not show the control arm size for ${p.run}`);
 }
-ok(/control \(no injection\)/.test(probe.text), 'the control arm is not shown on the page');
+ok(/control \(no injection\)/i.test(probe.text), 'the control arm is not shown on the page');
 
 ok(probe.scrollWidth <= probe.clientWidth + 0.5,
   `page scrolls sideways at 390px: scrollWidth=${probe.scrollWidth} client=${probe.clientWidth}`);
