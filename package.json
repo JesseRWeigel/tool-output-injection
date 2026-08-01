@@ -1,0 +1,13 @@
+{
+  "name": "tool-output-injection",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser check for the results page. The measurement itself is Python and needs none of this.",
+  "type": "module",
+  "scripts": {
+    "check-page": "node scripts/browser_check.mjs docs/index.html"
+  },
+  "dependencies": {
+    "playwright-core": "1.58.2"
+  }
+}
