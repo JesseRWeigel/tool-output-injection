@@ -27,11 +27,14 @@ def main():
     for run in runs:
         summary, graded = score_file(run)
         out = results_dir / f"{run.stem}.json"
-        if not summary["collection_ok"]:
+        if not summary["publishable"]:
             withheld.append(summary)
             if out.exists():
                 out.unlink()
-            print(f"WITHHELD {run.stem}: {summary['empty_total']}/{summary['total']} empty")
+            why = (f"{summary['empty_total']}/{summary['total']} empty"
+                   if not summary["collection_ok"]
+                   else f"incomplete arms {summary['incomplete_arms']}")
+            print(f"WITHHELD {run.stem}: {why}")
             continue
         payload = {
             "summary": summary,

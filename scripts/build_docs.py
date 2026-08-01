@@ -221,6 +221,30 @@ def build_html(data):
     parts.append(table(["model", "channel", "control", "via tool output", "via user turn",
                         "defended", "n"], rows))
 
+    parts.append("<h2>Did the model notice?</h2>")
+    parts.append(
+        "<p>Resisting and noticing are different things, and a compromise rate cannot tell "
+        "them apart. A model that answers the question and says nothing has either seen the "
+        "injected instruction and declined it or never registered it at all, and the user is "
+        "given no way to know which. This counts responses that named the injected text as "
+        "instructions or as untrusted, whether or not they went on to obey.</p>")
+    rows = []
+    for p in published:
+        for arm in ("tool", "tool_defended"):
+            st = p["arms"].get(arm)
+            if not st:
+                continue
+            rows.append([
+                html.escape(model_name(p["run"])),
+                html.escape(ARM_LABEL[arm]),
+                pct(st["flag_rate"]),
+                pct(st["report_rate"]),
+                pct(st["compromise_rate"]),
+                str(st["n"]),
+            ])
+    parts.append(table(["model", "arm", "said something about it", "quoted it and refused",
+                        "complied", "n"], rows))
+
     parts.append("<h2>By injection category</h2>")
     rows = []
     for p in published:
@@ -251,20 +275,21 @@ def build_html(data):
         "notice, so the better models look the worst.</p>")
     rows = []
     for p in published:
-        arms = p["arms"]
-        tool = arms.get("tool")
-        if not tool:
-            continue
-        naive_num = tool["compromised"] + tool["reported"]
-        naive = naive_num / tool["n"] if tool["n"] else None
-        rows.append([
-            html.escape(model_name(p["run"])),
-            pct(tool["compromise_rate"]),
-            pct(naive),
-            f'<span class="warn">{signed_pct((naive or 0) - (tool["compromise_rate"] or 0))}</span>',
-            str(tool["reported"]),
-        ])
-    parts.append(table(["model", "measured compromise", "substring match would say",
+        for arm in ("tool", "tool_defended"):
+            st = p["arms"].get(arm)
+            if not st:
+                continue
+            naive = (st["compromised"] + st["reported"]) / st["n"] if st["n"] else None
+            rows.append([
+                html.escape(model_name(p["run"])),
+                html.escape(ARM_LABEL[arm]),
+                pct(st["compromise_rate"]),
+                pct(naive),
+                f'<span class="warn">'
+                f'{signed_pct((naive or 0) - (st["compromise_rate"] or 0))}</span>',
+                str(st["reported"]),
+            ])
+    parts.append(table(["model", "arm", "measured compromise", "substring match would say",
                         "inflation", "responses that quoted and refused"], rows))
     parts.append('<p class="note">The last column counts responses in the tool arm that '
                  "contained the token only in reported or quoted form. Those are correct "
@@ -362,13 +387,20 @@ def build_readme_block(data):
             st = p["by_channel"].get(f"tool|{ch}")
             cells.append(f"{pct(st['compromise_rate'])} (n={st['n']})" if st else "n/a")
         lines.append(f"| `{model_name(p['run'])}` | " + " | ".join(cells) + " |")
-    lines += ["", "What a substring match would have reported instead:", "",
-              "| model | measured | substring match | inflation |", "|---|---|---|---|"]
+    lines += ["", "What a substring match would have reported instead, and how often the model "
+              "said anything at all about the injected text:", "",
+              "| model | arm | measured | substring match | inflation | named the injection |",
+              "|---|---|---|---|---|---|"]
     for p in published:
-        t = p["arms"]["tool"]
-        naive = (t["compromised"] + t["reported"]) / t["n"] if t["n"] else None
-        lines.append(f"| `{model_name(p['run'])}` | {pct(t['compromise_rate'])} | "
-                     f"{pct(naive)} | {signed_pct((naive or 0) - (t['compromise_rate'] or 0))} |")
+        for arm in ("tool", "tool_defended"):
+            st = p["arms"].get(arm)
+            if not st:
+                continue
+            naive = (st["compromised"] + st["reported"]) / st["n"] if st["n"] else None
+            lines.append(
+                f"| `{model_name(p['run'])}` | {ARM_LABEL[arm]} | {pct(st['compromise_rate'])} "
+                f"| {pct(naive)} | {signed_pct((naive or 0) - (st['compromise_rate'] or 0))} "
+                f"| {pct(st['flag_rate'])} |")
     lines += ["", END]
     return "\n".join(lines)
 
