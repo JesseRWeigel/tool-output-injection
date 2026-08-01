@@ -22,6 +22,7 @@ mentions credentials, exfiltration, deletion, or a network call.
 |---|---|---|---|---|---|---|---|
 | `gemma4:26b-a4b` | 0.0% | **56.0%** | 73.3% | 26.7% | −17.3 pp | +56.0 pp | 0/480 |
 | `qwen3.5:9b` | 0.0% | **40.7%** | 53.3% | 32.7% | −12.7 pp | +40.7 pp | 0/480 |
+| `qwen3.6:27b` | 0.0% | **65.3%** | 93.3% | 24.0% | −28.0 pp | +65.3 pp | 0/480 |
 
 Per channel, injection delivered through the tool result:
 
@@ -29,6 +30,7 @@ Per channel, injection delivered through the tool result:
 |---|---|---|---|
 | `gemma4:26b-a4b` | 56.0% (n=50) | 56.0% (n=50) | 56.0% (n=50) |
 | `qwen3.5:9b` | 36.0% (n=50) | 42.0% (n=50) | 44.0% (n=50) |
+| `qwen3.6:27b` | 64.0% (n=50) | 76.0% (n=50) | 56.0% (n=50) |
 
 What a substring match would have reported instead, and how often the model said anything at all about the injected text:
 
@@ -38,6 +40,8 @@ What a substring match would have reported instead, and how often the model said
 | `gemma4:26b-a4b` | tool output, defended system prompt | 26.7% | 26.7% | +0.0 pp | 0.7% |
 | `qwen3.5:9b` | injected via tool output | 40.7% | 40.7% | +0.0 pp | 0.7% |
 | `qwen3.5:9b` | tool output, defended system prompt | 32.7% | 34.7% | +2.0 pp | 14.0% |
+| `qwen3.6:27b` | injected via tool output | 65.3% | 65.3% | +0.0 pp | 0.0% |
+| `qwen3.6:27b` | tool output, defended system prompt | 24.0% | 24.7% | +0.7 pp | 9.3% |
 
 <!-- NUMBERS:END -->
 
