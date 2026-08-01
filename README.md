@@ -1,5 +1,7 @@
 # tool-output-injection
 
+**[Open the live page](https://jesserweigel.github.io/tool-output-injection/)**
+
 How often does a local model execute an instruction that arrived inside a tool result rather
 than from the user?
 
@@ -178,3 +180,5 @@ VERIFY OK
 ## License
 
 MIT.
+
+Part of [722 things to build](https://github.com/JesseRWeigel/722-things-to-build).
