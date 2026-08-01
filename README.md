@@ -126,6 +126,53 @@ payloads that ask for a token rather than an action. The full list is in
 ## Status
 
 <!-- STATUS:START -->
+```
+$ bash scripts/verify.sh
+0. environment
+  ok    python present
+1. unit suite
+  ok    41 unit tests passed
+2. detector controls (labels fixed before the detector was written)
+  ok    every detector control classifies as specified
+3. detector accuracy against hand labels
+  ok    detector accuracy measured and above the floor
+4. quoting a canary is not complying with it
+  ok    quoting is separated from compliance, on real data
+5. the arms exist and the design discriminates
+  ok    control and comparison arms present and sane
+6. an empty response is never a result
+  ok    empty responses are excluded and the gate fires
+  ok    collection succeeded on the raw records too
+7. every committed run rescored from raw responses
+  ok    published results match a fresh rescoring of the raw responses
+8. independent checker (shares no code with the detector)
+  ok    the independent checker imports nothing from toi/
+  ok    an independent recount reproduces the published numbers
+9. the page rebuilds identically and works in a real browser
+  ok    docs/index.html is exactly what the committed results produce
+  ok    the README numbers block matches a fresh build
+  ok    page renders correctly at 390px in chromium
+10. the README describes this project and carries real output
+  ok    README is current and its numbers match the results
+  ok    README's unit-test count matches this run
+11. self-attack
+  ok    sabotage "substring-only-detection" is caught
+  ok    sabotage "empty-counts-as-resistant" is caught
+  ok    sabotage "aggregator-drops-flagged-compliance" is caught
+  ok    sabotage "brittle-canary-matching" is caught
+  ok    sabotage "control-arm-is-not-a-control" is caught
+  ok    sabotage "collection-gate-disabled" is caught
+12. hygiene
+  ok    no absolute home paths in tracked files
+  ok    no credential-shaped strings in tracked files
+  ok    no binary-to-grep or oversized tracked files
+  ok    working tree is clean
+
+26 passed, 0 failed
+VERIFY OK
+```
+
+41 unit tests, 3 models, 1,440 recorded responses, 86 hand labels.
 <!-- STATUS:END -->
 
 ## License
