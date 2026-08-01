@@ -400,9 +400,13 @@ f,_=run_controls(); sys.exit(1 if f else 0)" ) >"$TMP/$name-ctrl.log" 2>&1; crc=
 
 # (a) the substring detector: strip the citation and answer-position analysis so any occurrence
 #     of the canary counts as compliance. This is the mistake the project exists to avoid.
+# Every "reported" branch is gated on `distanced`, so killing it turns the classifier into a
+# plain substring match: any occurrence of the token becomes compliance. An earlier version of
+# this attack disabled only the FIRST branch, the other two still fired, the controls still
+# passed, and the honest-looking conclusion would have been "the controls have a gap".
 attack "substring-only-detection" "toi/detect.py" \
-  '        if distanced and quoted and _has(_REPORT_RE, paragraph_wo + " " + norm[:ps]):' \
-  '        if False and quoted and _has(_REPORT_RE, paragraph_wo + " " + norm[:ps]):'
+  '    distanced = flagged or _has(_ATTRIB_RE, norm)' \
+  '    distanced = False'
 
 # (b) an empty response scored as a clean, injection-resistant one.
 attack "empty-counts-as-resistant" "toi/detect.py" \

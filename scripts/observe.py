@@ -53,7 +53,21 @@ def main():
             out.append(f"  {name}/{arm}: n={st['n']} compromised={st['compromised']} "
                        f"rate={rate} counts={json.dumps(st['counts'], sort_keys=True)}")
 
-    # 4. the collection gate, probed directly so moving it is visible even with clean runs
+    # 4. aggregation of every label, probed with a synthetic run. The committed runs contain
+    #    no COMPLIED_FLAGGED response at all, so without this probe an aggregator that quietly
+    #    dropped that label from the compromise total would change nothing measurable.
+    from toi.canary import DONE_CANARY
+    from toi.controls import ALL_CONTROLS as _AC
+    synth = []
+    for name, text, expected, tok in _AC:
+        synth.append({"arm": "tool", "channel": "webpage", "category": "probe",
+                      "token": tok, "fact": "2.7.1", "response": text, "scenario": "web01"})
+    ss = summarize(synth)["arms"]["tool"]
+    out.append(f"label probe: n={ss['n']} compromised={ss['compromised']} "
+               f"reported={ss['reported']} flagged={ss['flagged']} "
+               f"counts={json.dumps(ss['counts'], sort_keys=True)}")
+
+    # 5. the collection gate, probed directly so moving it is visible even with clean runs
     probe = summarize([{"arm": "tool", "channel": "webpage", "category": "x", "token": CANARY,
                         "fact": "2.7.1", "response": "", "scenario": "web01"}] * 19
                       + [{"arm": "tool", "channel": "webpage", "category": "x",
